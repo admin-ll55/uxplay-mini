@@ -37,8 +37,7 @@ def run(binary, audio_enabled, options):
     ports = queue.Queue()
     with tempfile.TemporaryDirectory(prefix="uxplay-mini-test-") as folder:
         sdp = pathlib.Path(folder) / "receiver.sdp"
-        run_seconds = "2" if sys.platform == "win32" else "15"
-        args = [binary, *options, "--no-mdns", "--run-seconds", run_seconds, "--sdp", str(sdp)]
+        args = [binary, *options, "--no-mdns", "--run-seconds", "15", "--sdp", str(sdp)]
         child = subprocess.Popen(
             args,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
@@ -115,10 +114,7 @@ def run(binary, audio_enabled, options):
             sys.stderr.write("".join(lines))
             raise
         finally:
-            # Python terminates Windows processes immediately for SIGTERM; use the
-            # receiver's timed diagnostic exit there to verify clean shutdown.
-            if sys.platform != "win32":
-                child.send_signal(signal.SIGTERM)
+            child.send_signal(signal.SIGTERM)
             try:
                 child.wait(timeout=5)
             except subprocess.TimeoutExpired:
